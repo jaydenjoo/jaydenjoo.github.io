@@ -32,6 +32,10 @@ class Page(HTMLParser):
 
 errors = []
 pages = {p.name: p.read_text(encoding="utf-8") for p in sorted(ROOT.glob("*.html"))}
+# 구글 주인 확인 파일은 글이 아니므로 내용만 확인하고 글 검사에서 뺀다
+for name in [n for n in pages if re.fullmatch(r"google[0-9a-f]{16}\.html", n)]:
+    if pages.pop(name).strip() != f"google-site-verification: {name}":
+        errors.append(f"{name}: 구글 확인 파일의 내용이 다름")
 articles = set(pages) - {"index.html"}
 if "index.html" not in pages or len(articles) != 6:
     errors.append(f"글 6편과 첫 화면이 있어야 함: {sorted(pages)}")
